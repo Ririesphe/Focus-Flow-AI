@@ -13,7 +13,12 @@ BASE_DIR = Path(__file__).resolve().parent
 
 def database_path() -> Path:
     configured = os.getenv("DATABASE_PATH", "").strip()
-    path = Path(configured).expanduser() if configured else BASE_DIR / "instance" / "focusflow.db"
+    if configured:
+        path = Path(configured).expanduser()
+    elif os.getenv("VERCEL"):
+        path = Path("/tmp/focusflow.db")
+    else:
+        path = BASE_DIR / "instance" / "focusflow.db"
     if not path.is_absolute():
         path = (BASE_DIR / path).resolve()
     path.parent.mkdir(parents=True, exist_ok=True)
